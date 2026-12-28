@@ -69,6 +69,9 @@ h2.big{font-size:1.5rem;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;te
 .panel{border-radius:26px;padding:18px 16px 8px;margin:22px 0;background:var(--p-tt)}
 .panel.sec-web{background:var(--p-web)}
 .panel.sec-parc{background:var(--p-parc)}
+.panel.sec-ig-mtl{background:var(--p-tt)}
+.panel.sec-ig-near{background:#cfe0f5}
+.panel.sec-ig-esc{background:#f7d6c8}
 .panel>h2{margin:0 0 14px 4px;font-size:1.1rem;display:flex;gap:10px;align-items:center;padding:0}
 .panel>h2 .n{font-weight:600;color:var(--mute);font-size:.9rem}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));padding-bottom:10px}
@@ -96,8 +99,8 @@ footer{margin-top:36px;font-size:.85rem;color:var(--mute)}
 <header class="hero">
   <span class="eyebrow">Activités enfants · île de Montréal · gratuit ou pas cher</span>
   <h1>Montréal en famille,<span>en un coup d'œil</span></h1>
-  <p class="sub">Des idées de sorties pour les enfants sur l'île de Montréal : musées, patinoires, plages, parcs et jeux d'eau. Une partie vient de vidéos TikTok, recoupées avec les sites officiels quand c'était possible. Chaque fiche indique sa source et dit clairement ce qui reste à confirmer. Mis à jour le 25 novembre 2026.</p>
-  <p class="legend">Pour lire les fiches : † source tierce (pas le site officiel) · ‡ vu seulement sur TikTok · « n.d. » information non disponible, rien n'est deviné. Les prix et les horaires changent : vérifiez avant de partir.</p>
+  <p class="sub">Des idées de sorties pour les enfants sur l'île de Montréal : musées, patinoires, plages, parcs et jeux d'eau. Une partie vient de publications Instagram de familles et d'organismes, remises à jour chaque semaine ; le reste vient de sites officiels. Chaque fiche indique sa source et dit clairement ce qui reste à confirmer.</p>
+  <p class="legend">Pour lire les fiches : † source tierce (pas le site officiel) · « n.d. » information non disponible, rien n'est deviné. Sur les fiches vues sur Instagram, prix et horaires sont ceux annoncés dans la publication : vérifiez avant de partir.</p>
 </header>
 
 <section class="today" id="aujourdhui" aria-live="polite">
@@ -128,7 +131,7 @@ footer{margin-top:36px;font-size:.85rem;color:var(--mute)}
 
 <footer>
   <p>Les filtres d'âge et de gratuité reprennent ce que disent les sources, sans déduction : une fiche dont l'âge est « n.d. » n'apparaît pas dans les filtres d'âge. Les fiches « tous âges » apparaissent dans les deux.</p>
-  <p>Données : <a href="carte.csv">carte.csv</a> (import Google My Maps).</p>
+  <p>Les fiches « vu sur Instagram » viennent de publications de familles et d'organismes ; seuls les faits utiles (lieu, âge, prix et horaires annoncés) sont repris, avec un lien vers la publication. Données : <a href="carte.csv">carte.csv</a> (import Google My Maps).</p>
 </footer>
 </div>
 
@@ -136,7 +139,8 @@ footer{margin-top:36px;font-size:.85rem;color:var(--mute)}
 // Collez ici le lien « Intégrer sur mon site » de Google My Maps (l'URL de l'attribut src de l'iframe).
 const MAP_EMBED_URL = "https://www.google.com/maps/d/embed?mid=1a4JOCDOaCCZi3QWQTCWjOeaYcWbeJ2Y&ehbc=157F7F";
 
-const DATA = __DATA__;
+let DATA = __DATA__;
+const ZONES = __ZONES__;
 const SRC = __SRC__;
 const $ = id => document.getElementById(id);
 
@@ -218,23 +222,26 @@ function card(d){
   const cp = el("span", "pill cat", d.cat); cp.style.setProperty("--h", hue(d.cat)); bs.appendChild(cp);
   if (d.free === "oui") bs.appendChild(el("span", "pill free", "Gratuit"));
   if (d.free === "enfants") bs.appendChild(el("span", "pill free", "Gratuit enfants"));
-  bs.appendChild(el("span", "pill " + (isOk(d) ? "open" : "reg"), isOk(d) ? d.statut : "À vérifier" + (d.src !== "tt" && d.statut !== "à vérifier" ? " : " + d.statut.replace(/^à vérifier\s*/,"") : "")));
-  if (!d.placed) bs.appendChild(el("span", "pill soft", "Hors carte"));
+  if (d.ig) {
+    bs.appendChild(el("span", "pill " + (d.statut === "Ouvert" ? "open" : d.statut === "Fermé" ? "soft" : "reg"), d.statut || "À confirmer"));
+    bs.appendChild(el("span", "pill soft", "Vu sur Instagram"));
+  } else bs.appendChild(el("span", "pill " + (isOk(d) ? "open" : "reg"), isOk(d) ? d.statut : "À vérifier" + (d.statut !== "à vérifier" ? " : " + d.statut.replace(/^à vérifier\s*/,"") : "")));
+  if (!d.ig && !d.placed) bs.appendChild(el("span", "pill soft", "Hors carte"));
   c.appendChild(bs);
   const h = el("h3"); h.appendChild(el("span", null, d.nom));
   const a = el("a", "anc", "#"); a.href = "#" + d.id; a.setAttribute("aria-label", "Lien vers cette fiche"); h.appendChild(a);
   c.appendChild(h);
   const dl = el("dl", "facts");
-  [["Type", d.typ], ["Lieu", d.lieu], ["Âge", d.age], ["Prix", d.prix], ["Horaires", d.saison]].forEach(([k, v]) => {
+  [["Type", d.typ], ["Lieu", d.lieu], ["Métro", d.metro], ["Âge", d.age], ["Prix", d.prix], ["Horaires", d.saison]].filter(([k, v]) => k !== "Métro" || v).forEach(([k, v]) => {
     dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", v ? null : "nd", v || "n.d."));
   });
   c.appendChild(dl);
   if (d.notes) c.appendChild(el("p", "notes", d.notes));
   if (d.liens.length) {
     const s = el("p", "src");
-    s.appendChild(document.createTextNode(d.src === "tt" ? "Vidéos TikTok" + (d.compte ? " (" + d.compte + ") : " : " : ") : "Sources : "));
+    s.appendChild(document.createTextNode(d.ig ? "Publication Instagram" + (d.compte ? " (" + d.compte + ") : " : " : ") : "Sources : "));
     d.liens.forEach((u, i) => {
-      const l = el("a", null, d.src === "tt" ? "vidéo " + (d.liens.length > 1 ? (i + 1) : "") : host(u));
+      const l = el("a", null, d.ig ? "voir la publication" + (d.liens.length > 1 ? " " + (i + 1) : "") : host(u));
       l.href = u; l.target = "_blank"; l.rel = "noopener noreferrer"; s.appendChild(l);
     });
     c.appendChild(s);
@@ -254,7 +261,7 @@ function render(){
       .filter(d => !age || d.tags.includes(age) || d.tags.includes("t"))
       .filter(d => !free || isFree(d))
       .filter(d => !ok || isOk(d))
-      .filter(d => !q || (d.nom + " " + d.typ + " " + d.lieu + " " + d.cat + " " + d.notes).toLowerCase().includes(q));
+      .filter(d => !q || (d.nom + " " + d.typ + " " + d.lieu + " " + d.cat + " " + d.notes + " " + (d.metro||"")).toLowerCase().includes(q));
     if (!items.length) return;
     const pn = el("section", "panel sec-" + k);
     const h2 = el("h2"); h2.appendChild(el("span", "pill", SRC[k])); h2.appendChild(el("span", "n", items.length + " fiche" + (items.length > 1 ? "s" : "")));
@@ -281,9 +288,32 @@ function goHash(){
   const t = document.getElementById(id);
   if (t) t.scrollIntoView();
 }
+function hasAddr(a){return !!a && /\d/.test(a) && !/non (indiqu|précis)|à confirmer/i.test(a);}
+function fromIg(a){
+  const lieu = [a.lieu, hasAddr(a.adresse) ? a.adresse : ""].filter(Boolean).join(" · ");
+  const metro = a.metro ? a.metro + (a.ligne ? " (ligne " + a.ligne + ")" : "") : "";
+  const hr = [a.horaires, a.conditions].filter(Boolean).join(" · ");
+  let tags = "";
+  if (a.age_min != null && a.age_max != null) tags = (a.age_min <= 5 ? "p" : "") + (a.age_max >= 6 ? "s" : "");
+  else if (a.age_min != null) tags = a.age_min >= 6 ? "s" : "p";
+  else if (a.age_max != null) tags = a.age_max <= 5 ? "p" : "ps";
+  return {id:"ig-"+a.id, src:ZONES[a.zone]||"ig-esc", cat:a.cat||"Autre", nom:a.nom, typ:a.ie||"", lieu:lieu, metro:metro,
+          age:a.age||"", prix:a.prix||"", saison:hr, liens:a.sources||[], compte:a.auteur||"", statut:a.etat||"À confirmer",
+          notes:a.description||"", free:a.gratuit?"oui":"", tags:tags, placed:true, q:"", ig:true};
+}
+function addIg(list){
+  const seen = new Set(DATA.map(d => d.id));
+  DATA = DATA.concat(list.map(fromIg).filter(d => d.nom && !seen.has(d.id)));
+  [...new Set(DATA.map(d => d.cat))].sort((a,b)=>a.localeCompare(b,"fr")).forEach(c => {
+    if (![...catSel.options].some(o => o.value === c)) { const o = el("option", null, c); o.value = c; catSel.appendChild(o); }
+  });
+}
 render();
 goHash();
 window.addEventListener("hashchange", goHash);
+fetch("activites.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  if (Array.isArray(d.activites) && d.activites.length) { addIg(d.activites); render(); goHash(); }
+}).catch(()=>{});
 </script>
 </body>
 </html>

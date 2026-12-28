@@ -20,7 +20,9 @@ for it in ITEMS:
     seen[s] = n
     it["id"] = s if n == 1 else "%s-%d" % (s, n)
 
-SRC = {"tt": "Activités (TikTok + sites officiels)", "web": "Ajouts web", "parc": "Parcs et plein air"}
+SRC = {"ig-mtl": "Montréal · vu sur Instagram", "web": "Ajouts web", "parc": "Parcs et plein air",
+       "ig-near": "Autour de Montréal · Rive-Sud et Laval", "ig-esc": "Escapades et bons plans"}
+ZONE_SRC = {"Montréal": "ig-mtl", "Rive-Sud": "ig-near", "Laval": "ig-near", "Escapade": "ig-esc", "Bon plan": "ig-esc"}
 
 def clean(v):
     return "" if v in (None, "n.d.") else v
@@ -36,6 +38,27 @@ for it in ITEMS:
         if prec == "nom":
             desc += " · Repère placé d'après le nom du lieu : à vérifier sur la carte"
         rows.append([titre, q, prec, it["cat"], SRC[it["src"]], desc, BASE + "#" + it["id"]])
+
+# Fiches Instagram (activites.json, écrit chaque lundi par n8n depuis Notion) : repères Montréal, Rive-Sud et Laval
+IGP = OUT + "/activites.json"
+IG = []
+if os.path.exists(IGP):
+    IG = json.load(open(IGP, encoding="utf-8")).get("activites", [])
+def has_addr(a):
+    return bool(a) and bool(re.search(r"\d", a)) and not re.search(r"non (indiqu|précis)|à confirmer", a, re.I)
+for a in IG:
+    if a["zone"] not in ("Montréal", "Rive-Sud", "Laval"):
+        continue
+    if has_addr(a["adresse"]):
+        q, prec = a["adresse"] + (", Montréal" if a["zone"] == "Montréal" and "Montréal" not in a["adresse"] and "Mont-Royal" not in a["adresse"] else ""), "adresse"
+    elif a["zone"] == "Montréal":
+        q, prec = a["nom"] + ", Montréal", "nom"
+    else:
+        continue
+    desc = " · ".join(x for x in [a["ie"], a["age"], a["prix"], a["horaires"]] if x) + " · État : " + (a["etat"] or "n.d.")
+    if prec == "nom":
+        desc += " · Repère placé d'après le nom du lieu : à vérifier sur la carte"
+    rows.append([a["nom"], q, prec, a["cat"], SRC[ZONE_SRC[a["zone"]]], desc, BASE + "#ig-" + a["id"]])
 
 with open(OUT + "/carte.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
@@ -56,8 +79,9 @@ for it in ITEMS:
 HTML = open(HERE + "/template.html", encoding="utf-8").read()
 HTML = HTML.replace("__DATA__", json.dumps(payload, ensure_ascii=False))
 HTML = HTML.replace("__SRC__", json.dumps(SRC, ensure_ascii=False))
+HTML = HTML.replace("__ZONES__", json.dumps(ZONE_SRC, ensure_ascii=False))
 open(OUT + "/index.html", "w", encoding="utf-8").write(HTML)
 
-print("fiches:", len(ITEMS), "| repères:", len(rows), "| non placés:", len(np_))
+print("fiches statiques:", len(ITEMS), "| fiches Instagram:", len(IG), "| repères:", len(rows), "| non placés:", len(np_))
 for n in np_:
     print("  non placé:", n)
