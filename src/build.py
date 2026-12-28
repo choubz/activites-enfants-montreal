@@ -20,8 +20,9 @@ for it in ITEMS:
     seen[s] = n
     it["id"] = s if n == 1 else "%s-%d" % (s, n)
 
-SRC = {"ig-mtl": "Montréal · vu sur Instagram", "web": "Ajouts web", "parc": "Parcs et plein air",
-       "ig-near": "Autour de Montréal · Rive-Sud et Laval", "ig-esc": "Escapades et bons plans"}
+SRC = {"web": "Ajouts web", "parc": "Parcs et plein air",
+       "ig-near": "Autour de Montréal · Rive-Sud et Laval", "ig-esc": "Escapades et bons plans",
+       "ig-mtl": "Montréal · vu sur Instagram"}
 ZONE_SRC = {"Montréal": "ig-mtl", "Rive-Sud": "ig-near", "Laval": "ig-near", "Escapade": "ig-esc", "Bon plan": "ig-esc"}
 
 def clean(v):
