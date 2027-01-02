@@ -1,10 +1,10 @@
 {
- "genere": "2027-01-01T00:00",
- "date": "2027-01-01",
+ "genere": "2027-01-02T00:00",
+ "date": "2027-01-02",
  "fuseau": "America/Toronto",
  "source": "Ville de Montréal, Événements publics (CC-BY 4.0)",
  "source_url": "https://donnees.montreal.ca/dataset/evenements-publics",
- "total": 2,
+ "total": 3,
  "evenements": [
   {
    "titre": "Le Petit Renard : une aventure ludique",
@@ -35,6 +35,21 @@
    "long": "-73.651947",
    "url": "https://montreal.ca/evenements/le-petit-renard-une-aventure-ludique-126525",
    "description": "aventure ludique énigmes agence Friedman"
+  },
+  {
+   "titre": "Parcours gonflable Wibit sur l'eau",
+   "du": "2027-01-02",
+   "au": "2027-01-02",
+   "type": "Jeux",
+   "public": "Enfants",
+   "cout": "Gratuit",
+   "inscription": "Entrée libre",
+   "lieu": "",
+   "arrondissement": "Ahuntsic-Cartierville",
+   "lat": "45.56160359559911",
+   "long": "-73.66797539759733",
+   "url": "https://montreal.ca/evenements/parcours-gonflable-wibit-sur-leau-125779",
+   "description": "Votre enfant aime jouer dans l’eau? Le Wibit est une structure gonflable installée sur l’eau pour permettre aux jeunes qui la parcourent de trava..."
   }
  ]
 }
